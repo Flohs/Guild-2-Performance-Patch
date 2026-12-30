@@ -4,6 +4,8 @@ Long games of *The Guild 2: Renaissance* drop to about one picture per second wh
 
 It is a single file. It changes no game rules, no balance, no saves and no scripts.
 
+**[Download sentry.dll](https://github.com/Flohs/Guild-2-Performance-Patch/releases/latest/download/sentry.dll)** (latest version, see [all releases](https://github.com/Flohs/Guild-2-Performance-Patch/releases)), then follow the [install guide](#install).
+
 > Unofficial fan project, not connected with the developer or publisher of the game. Use it at your own risk, and keep the original file as described below.
 
 ## What it does
@@ -63,17 +65,17 @@ Made for `GuildII.exe` 5.23 (Steam). Close the game first.
 
 1. Open the game folder. In Steam: right-click the game → *Manage* → *Browse local files*.
 2. Rename `sentry.dll` to `sentry.dll.original`. Do not delete it.
-3. Download [`release/sentry.dll`](release/sentry.dll) (button *Download raw file*) and put it into the game folder.
+3. Download [`sentry.dll`](https://github.com/Flohs/Guild-2-Performance-Patch/releases/latest/download/sentry.dll) from the latest release and put it into the game folder. The name has to be exactly `sentry.dll`, not `sentry (1).dll`.
 4. Start the game as usual. There is nothing to set up.
 
 If the game gets slow again later, Steam may have put the original file back, for example after an update or a file check. Repeat steps 2 and 3.
 
 The patch compares the program with the version it was made for. Functions it does not recognise are left as they are.
 
-The file is not signed, and it changes a running program, so a virus scanner may complain. You can check that you have the right file, or [build it yourself](src/README.md):
+The file is not signed, and it changes a running program, so your browser or virus scanner may complain. You can check that you have the right file, or [build it yourself](src/README.md):
 
 ```
-SHA-256 of release/sentry.dll
+SHA-256 of sentry.dll, version 1.0.0
 aca36e2b5c173d55a4e04b66a6d5eeae92cfd0958f728fe260f6d14dc31ea0a3
 ```
 

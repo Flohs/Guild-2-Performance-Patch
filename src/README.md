@@ -26,7 +26,7 @@ bash src/build.sh
 
 Then copy `src/build/g2path.dll` into the game folder as `sentry.dll`.
 
-`release/sentry.dll` was built with clang 22 from Unity 6000.5.1f1. With the same compiler, your file differs from it only in the build time in the file header (offset 0x80 and following). Other compilers have not been tried, so check the result with the tools below.
+The `sentry.dll` on the [releases page](https://github.com/Flohs/Guild-2-Performance-Patch/releases) was built with clang 22 from Unity 6000.5.1f1. With the same compiler, your file differs from it only in the build time in the file header (offset 0x80 and following). Other compilers have not been tried, so check the result with the tools below.
 
 Two of the options matter for identical results:
 
