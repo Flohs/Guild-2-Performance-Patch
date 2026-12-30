@@ -90,3 +90,7 @@ If you no longer have the original, let Steam fetch it: right-click the game →
 ## For developers
 
 Source code, build script, explanation and test tools are in [`src`](src/README.md).
+
+## License
+
+[MIT](LICENSE). It covers the code and the DLL in this repository, not the game itself.
