@@ -1,0 +1,92 @@
+# Performance Patch for The Guild 2: Renaissance
+
+Long games of *The Guild 2: Renaissance* drop to about one picture per second when you switch to the fastest game speed. This patch fixes the three biggest causes. In the same save, at the same busy hour, the game went from **about 1 to about 33 pictures per second**, with the same paths and the same market prices as before.
+
+It is a single file. It changes no game rules, no balance, no saves and no scripts.
+
+> Unofficial fan project, not connected with the developer or publisher of the game. Use it at your own risk, and keep the original file as described below.
+
+## What it does
+
+The game calculates the world in fixed steps: 10 per second at normal speed, 80 per second at the fastest. Drawing has to wait until those steps are done, because both run on the same processor core. In an old save with many people the steps use up almost all the time, and hardly any pictures are left. Three things wasted most of it:
+
+| Cause | In the original | With the patch |
+|---|---|---|
+| **Crash reporter** | writes a small file every time a script function starts, hundreds of times per second | switched off |
+| **Path finding** | keeps its lists in slow search trees and looks things up that it never uses | same search, same order, faster bookkeeping |
+| **Market prices** | for every single price it searches all market slots one by one and counts all people of the town again; computer players ask for the price of 2, 4, 6, ... goods and start from zero each time | one pass over the used slots, a tight count, and each step continues from the last one |
+
+The patch takes the place of `sentry.dll`, the file of the crash reporter, because the game loads it at every start. It then replaces a few functions in the running program. `GuildII.exe` itself is not changed on disk.
+
+**Good to know:** while the patch is installed, the developer receives no automatic crash reports from your game.
+
+## Measurements
+
+One save with about 1,500 people, fastest game speed (8x), Intel i9-9900KF, 30 December 2026. The game was modded, and the mod was the same in all runs.
+
+**Same save, same busy hour**, two to three runs each:
+
+| Version | Pictures per second |
+|---|---|
+| Original | 0.9 – 1.7 |
+| Crash reporter off | 1.7 – 4.1 |
+| + faster path finding | 14.8 – 15.3 |
+| **+ faster market prices (this patch)** | **33.0 – 34.5** |
+
+**Time per simulation step** for the two replaced parts:
+
+| Part | Original | Patch |
+|---|---|---|
+| Path finding | 2.5 ms | 0.8 ms |
+| Market prices | 2.4 ms | 0.36 ms |
+
+**Ten minutes at 8x**, old and new price code in turns, faster path finding always on: 23 pictures per second on average with the old code, 37 with the new. In the busiest quarter of that time: 12 and 32.
+
+Expect a smaller difference at normal speed, in young games and in small towns. There is less to save there, and it has not been measured.
+
+### Are the results really the same?
+
+Old and new code were run side by side on real requests from the running game:
+
+- more than 40,000 path searches: no difference
+- 4.8 million price requests and 13.6 million stock lookups: no difference
+- every good on all five markets, buying and selling, in 12 amounts from 1 to 100: no difference
+- a save made with the patch loads and runs in the original game
+
+### Not tested yet
+
+Sessions of several hours, multiplayer, a freshly started game, the game without mods, other versions than the one below, and Linux (Proton/Wine). Reports are welcome in the issues.
+
+## Install
+
+Made for `GuildII.exe` 5.23 (Steam). Close the game first.
+
+1. Open the game folder. In Steam: right-click the game → *Manage* → *Browse local files*.
+2. Rename `sentry.dll` to `sentry.dll.original`. Do not delete it.
+3. Download [`release/sentry.dll`](release/sentry.dll) (button *Download raw file*) and put it into the game folder.
+4. Start the game as usual. There is nothing to set up.
+
+If the game gets slow again later, Steam may have put the original file back, for example after an update or a file check. Repeat steps 2 and 3.
+
+The patch compares the program with the version it was made for. Functions it does not recognise are left as they are.
+
+The file is not signed, and it changes a running program, so a virus scanner may complain. You can check that you have the right file, or [build it yourself](src/README.md):
+
+```
+SHA-256 of release/sentry.dll
+aca36e2b5c173d55a4e04b66a6d5eeae92cfd0958f728fe260f6d14dc31ea0a3
+```
+
+In PowerShell: `Get-FileHash sentry.dll`
+
+## Uninstall
+
+1. Close the game.
+2. Delete `sentry.dll` in the game folder.
+3. Rename `sentry.dll.original` back to `sentry.dll`.
+
+If you no longer have the original, let Steam fetch it: right-click the game → *Properties* → *Installed Files* → *Verify integrity of game files*. Your saves work with and without the patch.
+
+## For developers
+
+Source code, build script, explanation and test tools are in [`src`](src/README.md).
