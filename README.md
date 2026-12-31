@@ -2,7 +2,9 @@
 
 Long games of *The Guild 2: Renaissance* drop to about one picture per second when you switch to the fastest game speed. This patch fixes the three biggest causes. In the same save, at the same busy hour, the game went from **about 1 to about 33 pictures per second**, with the same paths and the same market prices as before.
 
-It is a single file. It changes no game rules, no balance, no saves and no scripts.
+It also repairs a bug of the game that makes [workers run in circles](#workers-running-in-circles) in front of their workplace.
+
+It is a single file. It changes no game rules and no balance, and your saves work with and without it.
 
 **[Download sentry.dll](https://github.com/Flohs/Guild-2-Performance-Patch/releases/latest/download/sentry.dll)** (latest version, see [all releases](https://github.com/Flohs/Guild-2-Performance-Patch/releases)), then follow the [install guide](#install).
 
@@ -21,6 +23,16 @@ The game calculates the world in fixed steps: 10 per second at normal speed, 80 
 The patch takes the place of `sentry.dll`, the file of the crash reporter, because the game loads it at every start. It then replaces a few functions in the running program. `GuildII.exe` itself is not changed on disk.
 
 **Good to know:** while the patch is installed, the developer receives no automatic crash reports from your game.
+
+## Workers running in circles
+
+*Since version 1.0.1.* Workers leave their workplace, are teleported back inside, and leave again, over and over. They never get to work.
+
+- **Cause:** if the entrance of a building lies on a spot nobody can walk on, the game teleports its workers in. After that, it sends them outside again before every errand, even if they only want to go to the anvil in the same smithy.
+- **With the patch:** they leave the building only if they really have to go somewhere else. In a save with such a smithy, workers were teleported 13 times in ten minutes of game time, when they arrived and when they went home. Without the repair it was 136 times in only two minutes.
+- **Still visible:** the entrance itself stays blocked, so you see one short teleport when a worker arrives or leaves.
+
+The repair happens in memory while the game reads its script `Scripts/Library/f.lua`. The file on your disk stays as it is. If a mod has changed these lines, the patch leaves them alone.
 
 ## Measurements
 
@@ -53,15 +65,15 @@ Old and new code were run side by side on real requests from the running game:
 - more than 40,000 path searches: no difference
 - 4.8 million price requests and 13.6 million stock lookups: no difference
 - every good on all five markets, buying and selling, in 12 amounts from 1 to 100: no difference
-- a save made with the patch loads and runs in the original game
+- a save made with the patch loads and runs in the original game, without script errors
 
 ### Not tested yet
 
-Sessions of several hours, multiplayer, a freshly started game, the game without mods, other versions than the one below, and Linux (Proton/Wine). Reports are welcome in the issues.
+Sessions of several hours, multiplayer, a freshly started game, other versions than the one below, and Linux (Proton/Wine). Reports are welcome in the issues.
 
 ## Install
 
-Made for `GuildII.exe` 5.23 (Steam). Close the game first.
+Made for `GuildII.exe` 5.23 (Steam). Close the game first. If you already use an older version of the patch, see [Update](#update).
 
 1. Open the game folder. In Steam: right-click the game → *Manage* → *Browse local files*.
 2. Rename `sentry.dll` to `sentry.dll.original`. Do not delete it.
@@ -70,13 +82,19 @@ Made for `GuildII.exe` 5.23 (Steam). Close the game first.
 
 If the game gets slow again later, Steam may have put the original file back, for example after an update or a file check. Repeat steps 2 and 3.
 
+### Update
+
+Close the game and replace `sentry.dll` in the game folder with the new one. Do not rename the old patch to `sentry.dll.original`: that name belongs to the original file of the game.
+
+### Is it the right file?
+
 The patch compares the program with the version it was made for. Functions it does not recognise are left as they are.
 
 The file is not signed, and it changes a running program, so your browser or virus scanner may complain. You can check that you have the right file, or [build it yourself](src/README.md):
 
 ```
-SHA-256 of sentry.dll, version 1.0.0
-aca36e2b5c173d55a4e04b66a6d5eeae92cfd0958f728fe260f6d14dc31ea0a3
+SHA-256 of sentry.dll, version 1.0.1
+26dba57941eef525968636cab92ac2a81120221a020ec25548b9e0a68f61ba0b
 ```
 
 In PowerShell: `Get-FileHash sentry.dll`

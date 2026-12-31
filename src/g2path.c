@@ -168,6 +168,7 @@ void THIS myFinder(void*f){stamp++;priceStep();
 static int same(const u8*a,const u8*b,int n){while(n--)if(*a++!=*b++)return 0;return 1;}
 static void jmp(u32 at,void*to){u8*p=(u8*)at;p[0]=0xe9;*(u32*)(p+1)=(u32)to-at-5;}
 #include "g2price.c"
+#include "g2script.c"
 int STD DllMain(void*me,u32 why,void*r){
   if(why!=1)return 1;
   if(!same((u8*)0x68d3d0,(const u8*)"\x55\x8b\xec\x83\xe4\xf8\x83\xec\x60",9)||!same((u8*)0x68c9a0,(const u8*)"\x53\x56\x57\x8b\xf9\x8b\x47\x4c",8)||!same((u8*)0x68de30,(const u8*)"\x53\x55\x56\x8b\xf1\x8a\x46\x2c",8)||!same((u8*)0x633980,(const u8*)"\x55\x8b\xec\x83\xe4\xf8\x81\xec\xb4",9))return 1;
@@ -176,4 +177,4 @@ int STD DllMain(void*me,u32 why,void*r){
   if(!prot||!pin||!vAlloc||!pin(5,(void*)&DllMain,&self))return 1;
   if(!prot((void*)0x633000,0x5c000,0x40,&o))return 1;
   jmp(0x68d3d0,myStep);jmp(0x68c9a0,myClear);jmp(0x68de30,myFind);jmp(0x633980,myFinder);
-  u32 o2;prot((void*)0x633000,0x5c000,o,&o2);S.patched=1;pricePatch(prot);return 1;}
+  u32 o2;prot((void*)0x633000,0x5c000,o,&o2);S.patched=1;pricePatch(prot);scriptPatch(prot);return 1;}

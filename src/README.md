@@ -8,9 +8,11 @@ A 32-bit DLL without C library and without Windows SDK. The game loads it under 
 |---|---|
 | `g2path.c` | path finding, start-up (`DllMain`), redirecting |
 | `g2price.c` | market prices, stock and people counts; included by `g2path.c` |
+| `g2script.c` | repair of the script `Library/f.lua` while the game reads it; included by `g2path.c` |
 | `build.sh` | builds `build/g2path.dll` |
 | `tools/bench.py` | replays recorded path searches with old and new code and compares them |
 | `tools/prices.py` | compares and measures the price part |
+| `tools/scripts.py` | shows whether the script was repaired |
 | `tools/g2dll.py` | shared access to the DLL in a running test copy |
 
 ## Build
@@ -41,7 +43,7 @@ Made for `GuildII.exe` 5.23 from Steam, always loaded at 0x400000:
 SHA-256 4bf81144729bf7b914f978a24002b4d8155635385625295197f6fa0ead367662
 ```
 
-`DllMain` compares the first bytes of every function before it changes anything. If a path function does not match, nothing is replaced at all. If a price function does not match, only the price part is left out. For another version, find the functions again and adjust the addresses, the compared bytes, the two import addresses in `build.sh` (`GetProcAddress`, `GetModuleHandleA`) and the constants used as `F(0x...)`.
+`DllMain` compares the first bytes of every function before it changes anything. If a path function does not match, nothing is replaced at all. If a price function does not match, only the price part is left out, and the same goes for the script repair. For another version, find the functions again and adjust the addresses, the compared bytes, the two import addresses in `build.sh` (`GetProcAddress`, `GetModuleHandleA`) and the constants used as `F(0x...)`.
 
 ## How it works
 
@@ -74,6 +76,15 @@ The method of the game is sound: first A* over blocks of 16×16 cells, then cell
 - The price of the first *n* goods is continued for *n* + 2. It depends only on the stored values, so it cannot become outdated.
 - Calls from any other thread go to the original.
 
+**Script repair.** The game reads its scripts line by line in 0x5fa910. Both calls of `fgets` there (0x5fa983 and 0x5facf9) now go to `myGets`, which replaces three lines in `MoveTo` of `Library/f.lua`, if all three are the original ones.
+
+Every save contains the text of the scripts, and for each running script the number of the instruction it has reached. Two rules follow from this. Break one, and scripts stop after loading with `attempt to concatenate a function value`:
+
+- Never change a script text that comes from a save. That is why the repair is not in the Lua loader (0x860cd0), which gets those texts as well.
+- The new lines must compile to exactly as many instructions as the old ones, with the call of `f_ExitCurrentBuilding` at the same place. In both versions `MoveTo` has 236 instructions.
+
+The number of lines has to stay the same, too, because the game finds the file and line of an error by counting.
+
 **Oddities copied on purpose.** Do not "repair" these, or the results will differ:
 
 - For a cell that was already visited, the path finder compares the distance to the goal instead of the step to that cell.
@@ -92,8 +103,11 @@ The tools need 64-bit Python 3 and a **separate copy** of the game folder. They 
 python bench.py <pid> 8192 1 03       # replay the last 8192 path searches, old against new
 python prices.py <pid> 10 15 1 1      # 10 s: calculate every price both ways, then ask for all goods on all markets
 python prices.py <pid> 10 15 0 0      # checking off again: measure
+python scripts.py <pid>               # was the script repaired?
 ```
 
-`bench.py` should report `different results: 0`, and `prices.py` should show `0` after every slash. Always switch the checking off before you compare frame rates, because it runs the old code as well.
+`bench.py` should report `different results: 0`, and `prices.py` should show `0` after every slash. `scripts.py` should show `repaired: 2`, because the game reads the file twice when it loads a save. After every change to the script repair, also load an old save, save again, load that save with and without the DLL, and look for `error while running script` in `logfile.log`.
+
+Always switch the checking off before you compare frame rates, because it runs the old code as well.
 
 The third number of `prices.py` switches the parts: 1 stock, 2 people, 4 price, 8 remembering within one comparison, 15 all, 0 as in the original.

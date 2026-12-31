@@ -13,6 +13,6 @@ mkdir -p build
 # x87 with 80-bit long double: the game calculates in that precision, SSE would round differently
 "$L/clang.exe" -target i686-pc-windows-msvc -march=i686 -mno-sse -mlong-double-80 -O2 -ffreestanding -fno-builtin -ffp-contract=off \
   -fno-stack-protector -mno-stack-arg-probe -Wall -Wno-unused-function -DIAT_GPA=0xadf150 -DIAT_GMH=0xadf094 -c g2path.c -o build/g2path.o || exit 1
-"$L/lld.exe" -flavor link -dll -entry:DllMain@12 -nodefaultlib -machine:x86 -export:S -export:TR -export:PR -out:build/g2path.dll build/g2path.o || exit 1
+"$L/lld.exe" -flavor link -dll -entry:DllMain@12 -nodefaultlib -machine:x86 -export:S -export:TR -export:PR -export:SC -out:build/g2path.dll build/g2path.o || exit 1
 rm -f build/g2path.o build/g2path.lib
 sha256sum build/g2path.dll

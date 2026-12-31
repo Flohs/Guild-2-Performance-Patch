@@ -10,7 +10,7 @@ class P:
         for m in MA[:need.value//C.sizeof(W.HMODULE)]:
             nm=C.create_unicode_buffer(300); ps.GetModuleFileNameExW(W.HANDLE(s.h),W.HMODULE(m),nm,300)
             if nm.value.lower().endswith('sentry.dll'):
-                e=s.u(m+s.u(m+0x3c)+24+96); f=s.u(m+e+28); B={s.u(x):x for x in(m+s.u(m+f+4*i) for i in range(s.u(m+e+20)))}; s.S=B.get(0x47325054); s.TR=B.get(0x54524143); s.PR=B.get(0x52504732)
+                e=s.u(m+s.u(m+0x3c)+24+96); f=s.u(m+e+28); B={s.u(x):x for x in(m+s.u(m+f+4*i) for i in range(s.u(m+e+20)))}; s.S=B.get(0x47325054); s.TR=B.get(0x54524143); s.PR=B.get(0x52504732); s.SC=B.get(0x52435332)
         assert s.S and s.u(s.S)==0x47325054,'my DLL is not loaded'
     def rd(s,a,n): q=C.create_string_buffer(n); assert k.ReadProcessMemory(s.h,a,q,n,None); return q.raw
     def u(s,a): return struct.unpack('<I',s.rd(a,4))[0]
